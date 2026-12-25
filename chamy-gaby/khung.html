@@ -1,0 +1,44 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Chamy Gaby</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f7f2e8;color:#444;font:17px/1.5 system-ui,sans-serif;text-align:center}button{font:inherit;font-weight:700;padding:12px 24px;border:0;border-radius:12px;background:#222;color:#fff}</style></head><body><div id="cho">Đang mở Chamy Gaby…</div>
+<script>
+if (self === top) { location.replace('./'); throw 0; }
+if (self.origin !== 'null') throw 0; /* chỉ chạy trong khung cách ly */
+(() => {
+const EXEC = 'https://script.google.com/macros/s/AKfycbz4EVwcWrGag4FCrvoEgVrPO_im2jgFVxGzoUNDqP7MG40Vxlx4BaHV4viBMUzhVjSnOg/exec', cha = window.parent, gui = o => cha.postMessage(o, '*');
+/* gọi máy chủ Google không kèm cookie, thay google.script.run */
+const goi = async (ham, a) => {
+  let t; try { const r = await fetch(EXEC, { method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ goi: ham, a }) }); if (!r.ok) throw 0; t = await r.text(); }
+  catch (_) { throw new Error('NetworkError: Connection failure due to HTTP 0'); }
+  let d; try { d = JSON.parse(t); } catch (_) { throw new Error('NetworkError: Google đang bận'); }
+  if (d.loi != null) throw new Error('Error: ' + d.loi); return d.kq;
+};
+const chay = (ok, no, vat) => new Proxy({}, { get: (_, ham) => typeof ham !== 'string' || ham === 'then' ? undefined
+  : ham === 'withSuccessHandler' ? f => chay(f, no, vat) : ham === 'withFailureHandler' ? f => chay(ok, f, vat) : ham === 'withUserObject' ? v => chay(ok, no, v)
+  : (...a) => { goi(ham, a).then(kq => ok && ok(kq, vat), e => { if (no) no(e, vat); else console.error(e); }); } });
+let dau = null;
+const viTri = () => { const p = {}, ps = {}; new URLSearchParams(dau.tim).forEach((v, n) => { if (!(n in p)) p[n] = v; (ps[n] = ps[n] || []).push(v); }); return { hash: dau.hash, parameter: p, parameters: ps }; };
+const doiHash = (s, t, h) => { dau.hash = String(h || ''); gui({ v: 'hash', h: dau.hash }); };
+window.google = { script: { run: chay(), url: { getLocation: f => setTimeout(() => f(viTri()), 0) }, history: { push: doiHash, replace: doiHash, setChangeHandler() {} }, host: { close() {}, setHeight() {}, setWidth() {}, origin: '' } } };
+/* bộ nhớ: khung cách ly không có localStorage / indexedDB nên trang vỏ giữ hộ */
+const khoChu = (dl, ghi) => { const m = new Map(Object.entries(dl)); return { getItem: n => m.has(String(n)) ? m.get(String(n)) : null, setItem(n, v) { m.set(String(n), String(v)); ghi(String(n), String(v)); }, removeItem(n) { m.delete(String(n)); ghi(String(n), null); }, clear() { [...m.keys()].forEach(n => this.removeItem(n)); }, key: i => [...m.keys()][i] ?? null, get length() { return m.size; } }; };
+let so = 0; const cho = new Map();
+const kho = (viec, khoa, gt) => { const q = {}; const s = ++so; cho.set(s, d => { q.result = d.kq; const f = d.loi ? q.onerror : q.onsuccess; if (f) f({ target: q }); }); gui({ v: 'kho', viec, khoa, gt, so: s }); return q; };
+const DB = { createObjectStore() {}, close() {}, transaction: () => ({ objectStore: () => ({ get: n => kho('get', n), put: (v, n) => kho('put', n, v), delete: n => kho('delete', n), getAllKeys: () => kho('getAllKeys') }) }) };
+const dat = (n, v) => Object.defineProperty(window, n, { value: v, configurable: true });
+dat('indexedDB', { open() { const r = { result: DB }; setTimeout(() => r.onsuccess && r.onsuccess({ target: r }), 0); return r; } });
+dat('sessionStorage', khoChu({}, () => {}));
+const mo = () => goi('trang', []).then(h => { if (!h) throw 0; document.open(); document.write(h); document.close(); }).catch(() => {
+  const c = document.getElementById('cho'); if (!c) return; c.innerHTML = '<p>Chưa mở được trang, kiểm tra mạng rồi thử lại.</p><button>Thử lại</button>'; c.querySelector('button').onclick = () => { c.textContent = 'Đang mở…'; mo(); }; });
+const nghe = e => {
+  const d = e.data; if (e.source !== cha || !d) return;
+  if (d.v === 'dau' && !dau) { dau = d; dat('localStorage', khoChu(d.luu, (n, gt) => gui({ v: 'luu', n, gt }))); if (d.hash) location.hash = d.hash; mo(); }
+  else if (d.v === 'kho') { const f = cho.get(d.so); cho.delete(d.so); if (f) f(d); }
+  else if (d.v === 'hash' && dau) { dau.hash = d.h; if (location.hash.slice(1) !== d.h) location.hash = d.h; }
+};
+/* document.open xoá người nghe của trang cũ nên gắn lại sau khi ghi trang mới; #tab đổi trong khung thì báo ra vỏ */
+const ganNghe = () => { window.removeEventListener('message', nghe); window.addEventListener('message', nghe); window.removeEventListener('hashchange', baoHash); window.addEventListener('hashchange', baoHash); };
+const baoHash = () => { const h = location.hash.slice(1); if (h !== dau.hash) doiHash(null, null, h); };
+const mo0 = document.open.bind(document); document.open = (...a) => { const r = mo0(...a); ganNghe(); return r; };
+ganNghe(); gui({ v: 'xin' });
+})();
+</script></body></html>

@@ -1,0 +1,24 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Looran Wink</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,"><style>html,body{margin:0;height:100%;background:#f6f1ec}iframe{display:block;border:0;width:100%;height:100vh;height:100dvh}</style></head><body>
+<iframe id="k" title="Looran Wink" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads" allow="clipboard-write; fullscreen" allowfullscreen></iframe>
+<script>
+/* Trang vỏ: giao diện thật chạy trong khung cách ly (không đọc được bộ nhớ của trang khác cùng tên miền). Vỏ chỉ giữ hộ bộ nhớ và #tab. */
+if (self !== top) { document.documentElement.remove(); throw 0; }
+const W = 'looran-wink', TT = 'web-' + W + ':', k = document.getElementById('k');
+const doc = () => { const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const n = localStorage.key(i); if (n.startsWith(TT)) o[n.slice(TT.length)] = localStorage.getItem(n); } } catch (_) {} return o; };
+let db = null; const kho = () => db || (db = new Promise((ok, no) => { const r = indexedDB.open('web-' + W, 1); r.onupgradeneeded = () => r.result.createObjectStore('kho'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
+const khoLam = async (viec, khoa, gt) => { const s = (await kho()).transaction('kho', viec === 'get' || viec === 'getAllKeys' ? 'readonly' : 'readwrite').objectStore('kho');
+  const q = viec === 'get' ? s.get(khoa) : viec === 'put' ? s.put(gt, khoa) : viec === 'delete' ? s.delete(khoa) : s.getAllKeys(); return new Promise((ok, no) => { q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); };
+let tuKhung = '';
+const vaoKhung = o => k.contentWindow.postMessage(o, '*');
+addEventListener('message', e => {
+  const d = e.data; if (e.source !== k.contentWindow || !d || typeof d !== 'object') return;
+  if (d.v === 'xin') vaoKhung({ v: 'dau', luu: doc(), hash: location.hash.slice(1), tim: location.search.slice(1) });
+  else if (d.v === 'luu' && typeof d.n === 'string') { try { d.gt == null ? localStorage.removeItem(TT + d.n) : localStorage.setItem(TT + d.n, String(d.gt)); } catch (_) {} }
+  else if (d.v === 'hash' && typeof d.h === 'string') { tuKhung = d.h; history.replaceState(null, '', d.h ? '#' + d.h : location.pathname + location.search); }
+  else if (d.v === 'kho' && ['get', 'put', 'delete', 'getAllKeys'].includes(d.viec)) khoLam(d.viec, d.khoa, d.gt).then(kq => vaoKhung({ v: 'kho', so: d.so, kq }), () => vaoKhung({ v: 'kho', so: d.so, loi: 1 }));
+});
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !== tuKhung) vaoKhung({ v: 'hash', h }); });
+k.src = 'khung.html';
+</script></body></html>
